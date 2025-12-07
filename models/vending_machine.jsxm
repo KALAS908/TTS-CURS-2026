@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jsxm version="1.0">
+  <!-- 
+    Model Stream X-Machine pentru Vending Machine
+    Acest model definește comportamentul unei mașini de vending
+  -->
+  
+  <name>VendingMachine</name>
+  <description>Model Stream X-Machine pentru o mașină de vending simplă</description>
+  
+  <!-- Definiția memoriei (variabile interne) -->
+  <memory>
+    <var name="balance" type="int" initial="0"/>
+  </memory>
+  
+  <!-- Definiția stărilor -->
+  <states>
+    <state name="IDLE" initial="true">
+      <description>Stare inițială - mașina așteaptă inserarea de monede</description>
+    </state>
+    <state name="HAS_MONEY">
+      <description>Stare în care utilizatorul a introdus bani</description>
+    </state>
+    <state name="DISPENSING">
+      <description>Stare în care mașina dispensează produsul</description>
+    </state>
+  </states>
+  
+  <!-- Definiția tranzițiilor -->
+  <transitions>
+    <!-- Tranziție: Inserare monedă de 1 leu -->
+    <transition>
+      <from>IDLE</from>
+      <to>HAS_MONEY</to>
+      <input>insertCoin(1)</input>
+      <output>coinAccepted</output>
+      <function>
+        balance = balance + 1;
+      </function>
+    </transition>
+    
+    <!-- Tranziție: Inserare monedă de 2 lei -->
+    <transition>
+      <from>IDLE</from>
+      <to>HAS_MONEY</to>
+      <input>insertCoin(2)</input>
+      <output>coinAccepted</output>
+      <function>
+        balance = balance + 2;
+      </function>
+    </transition>
+    
+    <!-- Tranziție: Inserare monedă de 5 lei -->
+    <transition>
+      <from>IDLE</from>
+      <to>HAS_MONEY</to>
+      <input>insertCoin(5)</input>
+      <output>coinAccepted</output>
+      <function>
+        balance = balance + 5;
+      </function>
+    </transition>
+    
+    <!-- Tranziție: Inserare monedă când deja există bani -->
+    <transition>
+      <from>HAS_MONEY</from>
+      <to>HAS_MONEY</to>
+      <input>insertCoin(1)</input>
+      <output>coinAccepted</output>
+      <function>
+        balance = balance + 1;
+      </function>
+    </transition>
+    
+    <transition>
+      <from>HAS_MONEY</from>
+      <to>HAS_MONEY</to>
+      <input>insertCoin(2)</input>
+      <output>coinAccepted</output>
+      <function>
+        balance = balance + 2;
+      </function>
+    </transition>
+    
+    <transition>
+      <from>HAS_MONEY</from>
+      <to>HAS_MONEY</to>
+      <input>insertCoin(5)</input>
+      <output>coinAccepted</output>
+      <function>
+        balance = balance + 5;
+      </function>
+    </transition>
+    
+    <!-- Tranziție: Selectare Cola (cost: 2 lei) -->
+    <transition>
+      <from>HAS_MONEY</from>
+      <to>DISPENSING</to>
+      <input>selectCola()</input>
+      <output>DISPENSE_COLA</output>
+      <condition>balance >= 2</condition>
+      <function>
+        balance = balance - 2;
+      </function>
+    </transition>
+    
+    <!-- Tranziție: Selectare Cola - fonduri insuficiente -->
+    <transition>
+      <from>HAS_MONEY</from>
+      <to>HAS_MONEY</to>
+      <input>selectCola()</input>
+      <output>INSUFFICIENT_FUNDS</output>
+      <condition>balance < 2</condition>
+      <function>
+        // Nu se modifică balance
+      </function>
+    </transition>
+    
+    <!-- Tranziție: Selectare Pepsi (cost: 2 lei) -->
+    <transition>
+      <from>HAS_MONEY</from>
+      <to>DISPENSING</to>
+      <input>selectPepsi()</input>
+      <output>DISPENSE_PEPSI</output>
+      <condition>balance >= 2</condition>
+      <function>
+        balance = balance - 2;
+      </function>
+    </transition>
+    
+    <!-- Tranziție: Selectare Pepsi - fonduri insuficiente -->
+    <transition>
+      <from>HAS_MONEY</from>
+      <to>HAS_MONEY</to>
+      <input>selectPepsi()</input>
+      <output>INSUFFICIENT_FUNDS</output>
+      <condition>balance < 2</condition>
+      <function>
+        // Nu se modifică balance
+      </function>
+    </transition>
+    
+    <!-- Tranziție: Selectare Snacks (cost: 5 lei) -->
+    <transition>
+      <from>HAS_MONEY</from>
+      <to>DISPENSING</to>
+      <input>selectSnacks()</input>
+      <output>DISPENSE_SNACKS</output>
+      <condition>balance >= 5</condition>
+      <function>
+        balance = balance - 5;
+      </function>
+    </transition>
+    
+    <!-- Tranziție: Selectare Snacks - fonduri insuficiente -->
+    <transition>
+      <from>HAS_MONEY</from>
+      <to>HAS_MONEY</to>
+      <input>selectSnacks()</input>
+      <output>INSUFFICIENT_FUNDS</output>
+      <condition>balance < 5</condition>
+      <function>
+        // Nu se modifică balance
+      </function>
+    </transition>
+    
+    <!-- Tranziție: Finalizare dispensare - revenire la IDLE -->
+    <transition>
+      <from>DISPENSING</from>
+      <to>IDLE</to>
+      <input>dispenseComplete()</input>
+      <output>ready</output>
+      <function>
+        // Balance-ul rămâne neschimbat (deja dedus)
+      </function>
+    </transition>
+    
+    <!-- Tranziție: Anulare tranzacție - returnare la IDLE -->
+    <transition>
+      <from>HAS_MONEY</from>
+      <to>IDLE</to>
+      <input>cancel()</input>
+      <output>refund</output>
+      <function>
+        balance = 0;
+      </function>
+    </transition>
+  </transitions>
+</jsxm>
+
